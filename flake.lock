@@ -41,13 +41,17 @@
       }
     },
     "ivory": {
-      "flake": false,
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "lastModified": 1797717999,
-        "narHash": "sha256-qFFjEYXKDJKIG8wKT1wYVTd1wXhAYvoeRIxjjRvW54s=",
+        "lastModified": 1798304235,
+        "narHash": "sha256-WgL5h6tSPqvEif9nwkFiBbA0gsIGKm+9Y5QUA4C8wZ8=",
         "owner": "tslight",
         "repo": "ivory",
-        "rev": "8961e0feff2ab8ee52065f8f48678adc3fd67f92",
+        "rev": "33ac4bd98adc18519538baf677c9b11c0810e638",
         "type": "github"
       },
       "original": {
@@ -57,13 +61,20 @@
       }
     },
     "moonchild": {
-      "flake": false,
+      "inputs": {
+        "ivory": [
+          "ivory"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "lastModified": 1797975320,
-        "narHash": "sha256-Pid7vcpCx8mz5RBzYc4Lb5UMDK5mlcSxY87gr7itJaE=",
+        "lastModified": 1798304304,
+        "narHash": "sha256-8qDD0ZnEuHXtqPVm8NZ8PvulKd8+YCw/kRzYGhG66sw=",
         "owner": "tslight",
         "repo": "moonchild",
-        "rev": "4aa55def6d36aad29e52f491ad0c33719e8bd41b",
+        "rev": "f8d3be5a0b9972e07a1ba2eea736e361759fd3a6",
         "type": "github"
       },
       "original": {
