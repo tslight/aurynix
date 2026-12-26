@@ -1,0 +1,91 @@
+# nix flake check: every host evaluates, the desktop boots in a VM, and
+# an install onto an empty disk boots too (test.nix, test-install.nix).
+# then the ISO, published on main as the release called iso.
+
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one run per branch at a time: two on main would race to publish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # the runner's /dev/kvm, for nix's build users too: the tests are VMs
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      # the install test's disk, and the system on it, want more room
+      # than the runner leaves: drop the toolchains it came with
+      - name: room
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
+
+      - name: formatted
+        run: nix fmt -- --ci
+
+      - name: nix flake check
+        run: nix flake check -L
+
+  iso:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # the release
+      id-token: write # the attestation: who built the ISO, from what
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: build
+        run: |
+          nix build .#iso -L
+          cp result/iso/*.iso aurynix-x86_64.iso
+          sha256sum aurynix-x86_64.iso > aurynix-x86_64.iso.sha256
+
+      # signed by github, from this repo and this commit:
+      #   gh attestation verify aurynix-x86_64.iso -R tslight/aurynix
+      - name: attest
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: aurynix-x86_64.iso
+
+      - name: publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # a re-run of an older commit doesn't put its ISO back up
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA" ] ||
+            { echo "main has moved on since $GITHUB_SHA: not publishing"; exit 0; }
+          gh release view iso -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create iso -R "$GITHUB_REPOSITORY" --title "aurynix ISO" \
+              --notes "NixOS's installer, with aurynix on it. Rebuilt on every push to main that passes."
+          gh release upload iso aurynix-x86_64.iso aurynix-x86_64.iso.sha256 -R "$GITHUB_REPOSITORY" --clobber

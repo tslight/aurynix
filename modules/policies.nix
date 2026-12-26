@@ -1,0 +1,166 @@
+# librewolf's policies, as about:policies lists them. the same as
+# ~/etc/browsers.org's policies.json, and auryn's
+{
+  DisableTelemetry = true;
+  DisableFirefoxStudies = true;
+  DisableRemoteImprovements = true;
+  DisableFeedbackCommands = true;
+  DisableAccounts = true;
+  DisableFirefoxAccounts = true;
+  IPProtectionAvailable = false;
+  DisableAppUpdate = true;
+  DontCheckDefaultBrowser = true;
+  SkipTermsOfUse = true;
+  NoDefaultBookmarks = true;
+  ManagedBookmarks = [
+    {
+      toplevel_name = "Small Web";
+    }
+    {
+      name = "Kagi Small Web";
+      url = "https://kagi.com/smallweb";
+    }
+    {
+      name = "Marginalia";
+      url = "https://marginalia-search.com/";
+    }
+    {
+      name = "Are.na";
+      url = "https://are.na";
+    }
+    {
+      name = "The Public Domain Review";
+      url = "https://publicdomainreview.org/";
+    }
+    {
+      name = "The HTML Review";
+      url = "https://thehtml.review/";
+    }
+    {
+      name = "iNaturalist";
+      url = "https://www.inaturalist.org/";
+    }
+    {
+      name = "Postcrossing";
+      url = "https://www.postcrossing.com/";
+    }
+    {
+      name = "Librivox";
+      url = "https://librivox.org/";
+    }
+    {
+      name = "Zooniverse";
+      url = "https://www.zooniverse.org/";
+    }
+    {
+      name = "Neocities";
+      url = "https://neocities.org/";
+    }
+    {
+      name = "The Secret Archive";
+      url = "https://lumitheca.com/library/secret-archive";
+    }
+  ];
+  NetworkPrediction = false;
+  HttpsOnlyMode = "enabled";
+  LocalNetworkAccess = {
+    Enabled = true;
+    BlockTrackers = true;
+    EnablePrompting = true;
+  };
+  EncryptedMediaExtensions = {
+    Enabled = true;
+  };
+  OverridePostUpdatePage = "";
+  ContentAnalysis = {
+    Enabled = false;
+  };
+  PasswordManagerEnabled = false;
+  OfferToSaveLogins = false;
+  DisableFormHistory = true;
+  AutofillAddressEnabled = false;
+  AutofillCreditCardEnabled = false;
+  AIControls = {
+    Default = {
+      Value = "blocked";
+    };
+    Translations = {
+      Value = "available";
+    };
+  };
+  NewTabPage = false;
+  FirefoxHome = {
+    Search = false;
+    TopSites = false;
+    SponsoredTopSites = false;
+    Highlights = false;
+    Stories = false;
+    SponsoredStories = false;
+    Weather = false;
+  };
+  FirefoxSuggest = {
+    WebSuggestions = false;
+    SponsoredSuggestions = false;
+    ImproveSuggest = false;
+    OnlineEnabled = false;
+  };
+  UserMessaging = {
+    WhatsNew = false;
+    ExtensionRecommendations = false;
+    FeatureRecommendations = false;
+    UrlbarInterventions = false;
+    SkipOnboarding = true;
+    MoreFromMozilla = false;
+    FirefoxLabs = false;
+  };
+  SearchSuggestEnabled = false;
+  SearchEngines = {
+    Default = "DuckDuckGo";
+  };
+  ExtensionSettings = {
+    "*" = {
+      installation_mode = "allowed";
+    };
+    "uBlock0@raymondhill.net" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/uBlock0@raymondhill.net/latest.xpi";
+      private_browsing = true;
+    };
+    "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/{446900e4-71c2-419f-a6a7-df9c091e268b}/latest.xpi";
+    };
+    "{1d73a1eb-128d-4e9e-83f8-c0c51f8c5fd3}" = {
+      installation_mode = "normal_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/{1d73a1eb-128d-4e9e-83f8-c0c51f8c5fd3}/latest.xpi";
+    };
+    "jid1-MnnxcxisBPnSXQ@jetpack" = {
+      installation_mode = "blocked";
+    };
+  };
+  "3rdparty" = {
+    Extensions = {
+      "uBlock0@raymondhill.net" = {
+        toOverwrite = {
+          filterLists = [
+            "user-filters"
+            "ublock-filters"
+            "ublock-badware"
+            "ublock-privacy"
+            "ublock-unbreak"
+            "ublock-quick-fixes"
+            "easylist"
+            "easyprivacy"
+            "adguard-spyware-url"
+            "block-lan"
+            "urlhaus-1"
+            "curben-phishing"
+            "plowe-0"
+            "fanboy-cookiemonster"
+            "ublock-cookies-easylist"
+          ];
+        };
+      };
+    };
+  };
+}
