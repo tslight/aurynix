@@ -7,11 +7,14 @@ it, and boot yesterday's.
 
 * Install
 
-1. Build the installer, and write it to a stick:
+1. Get the installer, and write it to a stick. CI builds it from main
+   whenever the checks pass ([[https://github.com/tslight/aurynix/releases/tag/iso][the iso release]]):
    #+begin_src sh
-   nix build .#iso
-   sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   gh release download iso -R tslight/aurynix
+   sha256sum -c aurynix-x86_64.iso.sha256
+   sudo dd if=aurynix-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
    #+end_src
+   or build it: =nix build .#iso=, and it's in =result/iso/=.
 2. Boot it (UEFI; hold alt on a mac). For wifi: =nmtui=.
 3. Pick the machine from =hosts/=, and install it. disko wipes the
    disk its host names (=/dev/sda= on the macbooks): type =yes=, then
