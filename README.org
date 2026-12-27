@@ -16,11 +16,12 @@ it, and boot yesterday's.
    #+end_src
    or build it: =nix build .#iso=, and it's in =result/iso/=.
 2. Boot it (UEFI; hold alt on a mac). For wifi: =nmtui=.
-3. Pick the machine from =hosts/=, and install it. disko wipes the
-   disk its host names (by-id; check it with =lsblk=): type =yes=, then
-   the disk's passphrase, twice. Then the user's password, twice:
+3. Find the disk with =lsblk= (the internal one, not the stick), pick
+   the machine from =hosts/=, and install it. disko wipes the disk:
+   type =yes=, then the disk's passphrase, twice. Then the user's
+   password, twice:
    #+begin_src sh
-   sudo disko --mode destroy,format,mount --flake /etc/aurynix#freefall
+   sudo disko --mode destroy,format,mount --flake /etc/aurynix#disk --argstr device /dev/sda
    sudo nixos-install --flake /etc/aurynix#freefall --no-root-passwd
    sudo nixos-enter --root /mnt -c 'passwd oxff'
    reboot
@@ -73,8 +74,7 @@ past those 10, is cleared weekly.
 
 A new machine: copy a host, run =nixos-generate-config
 --no-filesystems --show-hardware-config= on it for its =hardware.nix=,
-set its disk (=ls -l /dev/disk/by-id=), and add it to
-=nixosConfigurations= in =flake.nix=.
+and add it to =nixosConfigurations= in =flake.nix=.
 
 * What's different from auryn
 

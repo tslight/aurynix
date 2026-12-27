@@ -10,8 +10,6 @@
 
   networking.hostName = "falkor";
   aurynix.lowMemory = true;
-  # TODO: its /dev/disk/by-id name, from ls -l /dev/disk/by-id on the air
-  disko.devices.disk.main.device = "/dev/sda";
 
   services.thermald.enable = true;
   # TLP's names: _ON_AC, _ON_BAT, and _ON_SAV for power-saver. what's

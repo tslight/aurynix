@@ -9,7 +9,6 @@
   ];
 
   networking.hostName = "freefall";
-  disko.devices.disk.main.device = "/dev/disk/by-id/ata-APPLE_SSD_SM0256G_S29CNYBH556382";
   # the console's font, big enough for a retina screen
   console.font = "ter-v32b";
 
