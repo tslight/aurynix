@@ -58,12 +58,9 @@
           inputs.moonchild.nixosModules.default
           ./modules/system.nix
           ./modules/desktop.nix
-          (import ./modules/disk.nix { inherit lib; })
+          ./modules/disk.nix
         ];
       };
-
-      # the disk, for the install: disko --flake .#disk --argstr device /dev/sdX
-      diskoConfigurations.disk = import ./modules/disk.nix;
 
       nixosConfigurations = {
         # by hostname, so nixos-rebuild finds its own: --flake .

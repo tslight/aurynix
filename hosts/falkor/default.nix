@@ -10,6 +10,9 @@
 
   networking.hostName = "falkor";
   aurynix.lowMemory = true;
+  # its disk, from ls -l /dev/disk/by-id on the air. until it's here,
+  # disko refuses to install it
+  # disko.devices.disk.main.device = "/dev/disk/by-id/...";
 
   services.thermald.enable = true;
   # TLP's names: _ON_AC, _ON_BAT, and _ON_SAV for power-saver. what's

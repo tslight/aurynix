@@ -4,6 +4,7 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
 
   networking.hostName = "moonchild";
+  disko.devices.disk.main.device = "/dev/vda";
   # the console on the serial line too, last so it gets the passphrase
   # prompt: a VM run headless (-nographic) is typed into there
   boot.kernelParams = [

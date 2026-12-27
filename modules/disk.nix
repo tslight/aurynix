@@ -1,15 +1,9 @@
 # the disk, for disko: it partitions, encrypts, formats and mounts from
-# this, and NixOS mounts from it at boot, by partition label. which disk
-# is wiped is said at install, never here (the README's step 3):
-#   disko --flake /etc/aurynix#disk --argstr device /dev/sdX
-{
-  lib,
-  device ? throw "which disk? disko ... --argstr device /dev/sdX",
-  ...
-}:
+# this, and NixOS mounts from it at boot, by partition label. one disk,
+# called main: each host names its own, by-id, so the disk wiped at
+# install is never a usb stick that came up as sda
 {
   disko.devices.disk.main = {
-    device = lib.mkDefault device;
     content = {
       type = "gpt";
       partitions = {

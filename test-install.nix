@@ -19,14 +19,13 @@ let
         {
           imports = [ (modulesPath + "/testing/test-instrumentation.nix") ];
           boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
-          disko.devices.disk.main.device = "/dev/vda";
           disko.devices.disk.main.content.partitions.luks.content.passwordFile = "/tmp/pass";
         }
       )
     ];
   };
   disko = installed.config.system.build.formatMount;
-  # both VMs on the same disk: vda
+  # both VMs on the same disk: vda, as hosts/moonchild says
   common = {
     virtualisation.diskImage = "./target.qcow2";
     virtualisation.diskSize = 20 * 1024;
