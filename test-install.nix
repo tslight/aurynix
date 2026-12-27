@@ -6,30 +6,25 @@
 { pkgs, self }:
 let
   pass = "fantasia";
-  host = self.nixosConfigurations.moonchild;
   # what's installed: the moonchild host, plus the test driver's way in
   # (the backdoor shell), which the real install hasn't. no EFI variables:
   # the installer VM has none, and systemd-boot's fallback
-  # (EFI/BOOT/BOOTX64.EFI) is what a fresh firmware finds
-  installed = host.extendModules {
+  # (EFI/BOOT/BOOTX64.EFI) is what a fresh firmware finds. disko's given
+  # the passphrase in a file rather than asking for it: only the
+  # formatting reads it
+  installed = self.nixosConfigurations.moonchild.extendModules {
     modules = [
       (
         { lib, modulesPath, ... }:
         {
           imports = [ (modulesPath + "/testing/test-instrumentation.nix") ];
           boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
+          disko.devices.disk.main.content.partitions.luks.content.passwordFile = "/tmp/pass";
         }
       )
     ];
   };
-  # disko, given the passphrase in a file rather than asking for it.
-  # only the formatting reads it: the installed system's the same
-  disko =
-    (host.extendModules {
-      modules = [
-        { disko.devices.disk.main.content.partitions.luks.content.passwordFile = "/tmp/pass"; }
-      ];
-    }).config.system.build.formatMount;
+  disko = installed.config.system.build.formatMount;
   # both VMs on the same disk: vda, as hosts/moonchild says
   common = {
     virtualisation.diskImage = "./target.qcow2";
@@ -49,7 +44,6 @@ pkgs.testers.runNixOSTest {
       virtualisation.emptyDiskImages = [ 1024 ];
       virtualisation.rootDevice = "/dev/vdb";
       virtualisation.fileSystems."/".autoFormat = true;
-      nix.enable = true;
       environment.systemPackages = [ pkgs.cryptsetup ];
       nix.settings.substituters = lib.mkForce [ ];
       # no network in the build: what's installed must be here already

@@ -6,12 +6,8 @@ pkgs.testers.runNixOSTest {
   nodes.machine =
     { ... }:
     {
-      imports = [
-        self.inputs.home-manager.nixosModules.home-manager
-        self.inputs.moonchild.nixosModules.default
-        ./modules/system.nix
-        ./modules/desktop.nix
-      ];
+      imports = [ self.nixosModules.default ];
+      disko.enableConfig = false;
       virtualisation.memorySize = 2048;
       # the VM's screen, for moonchild to draw on
       virtualisation.qemu.options = [ "-vga none -device virtio-gpu-pci" ];

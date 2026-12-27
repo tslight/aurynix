@@ -1,11 +1,9 @@
 # the disk, for disko: it partitions, encrypts, formats and mounts from
-# this, and NixOS mounts from it at boot. one disk, called main: the
-# install names the real one (disko-install --disk main /dev/nvme0n1)
-{ lib, ... }:
+# this, and NixOS mounts from it at boot. one disk, called main, wiped
+# at install: each host names its own, by-id, so a usb stick that came
+# up as sda first is never the one wiped
 {
   disko.devices.disk.main = {
-    type = "disk";
-    device = lib.mkDefault "/dev/sda";
     content = {
       type = "gpt";
       partitions = {

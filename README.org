@@ -17,7 +17,7 @@ it, and boot yesterday's.
    or build it: =nix build .#iso=, and it's in =result/iso/=.
 2. Boot it (UEFI; hold alt on a mac). For wifi: =nmtui=.
 3. Pick the machine from =hosts/=, and install it. disko wipes the
-   disk its host names (=/dev/sda= on the macbooks): type =yes=, then
+   disk its host names (by-id; check it with =lsblk=): type =yes=, then
    the disk's passphrase, twice. Then the user's password, twice:
    #+begin_src sh
    sudo disko --mode destroy,format,mount --flake /etc/aurynix#freefall
@@ -51,28 +51,30 @@ git clone https://github.com/tslight/aurynix ~/src/aurynix
 | a package, once                 | =nix shell nixpkgs#cowsay=                          |
 
 =rebuild= is =sudo nixos-rebuild switch --flake ~/src/aurynix=. The
-boot menu keeps the last 10 generations; anything older than 30 days
-is cleared weekly.
+boot menu keeps the last 10 generations; anything older than 30 days,
+past those 10, is cleared weekly.
 
 * What's where
 
-| file                   | what                                                                    |
-|------------------------+-------------------------------------------------------------------------|
-| =flake.nix=            | the inputs (nixpkgs, home-manager, disko, moonchild...), and the hosts  |
-| =modules/system.nix=   | boot, nix, keyboard and clock, network, power, the user                 |
-| =modules/desktop.nix=  | moonchild at login, sound, fonts, librewolf                             |
-| =modules/disk.nix=     | the disk: an ESP, and LUKS with ext4 in it                              |
-| =modules/policies.nix= | librewolf's policies, bookmarks included                                |
-| =home/default.nix=     | the dotfiles (home-manager): bash, git, tmux, emacs, nvim, dark mode... |
-| =hosts/=               | one per machine: its hardware, its name, its power tuning               |
-| =iso.nix=              | the installer                                                           |
-| =test.nix=             | =nix flake check=: the desktop booted in a VM and looked at             |
-| =test-install.nix=     | =nix flake check=: disko and nixos-install onto an empty disk, booted   |
-| =.github/workflows/=   | the checks on every push, and the ISO, published on main                |
+| file                       | what                                                                    |
+|----------------------------+-------------------------------------------------------------------------|
+| =flake.nix=                | the inputs (nixpkgs, home-manager, disko, moonchild...), and the hosts  |
+| =modules/system.nix=       | boot, nix, keyboard and clock, network, power, the user                 |
+| =modules/desktop.nix=      | moonchild at login, sound, fonts, librewolf                             |
+| =modules/disk.nix=         | the disk: an ESP, and LUKS with ext4 in it                              |
+| =modules/policies.nix=     | librewolf's policies, bookmarks included                                |
+| =modules/broadcom-sta.nix= | the air's wifi driver, wl: for the air, and the ISO                     |
+| =home/default.nix=         | the dotfiles (home-manager): bash, git, tmux, emacs, nvim, dark mode... |
+| =hosts/=                   | one per machine: its hardware, its name, its power tuning               |
+| =iso.nix=                  | the installer                                                           |
+| =test.nix=                 | =nix flake check=: the desktop booted in a VM and looked at             |
+| =test-install.nix=         | =nix flake check=: disko and nixos-install onto an empty disk, booted   |
+| =.github/workflows/=       | the checks on every push, and the ISO, published on main                |
 
 A new machine: copy a host, run =nixos-generate-config
 --no-filesystems --show-hardware-config= on it for its =hardware.nix=,
-and add it to =nixosConfigurations= in =flake.nix=.
+set its disk (=ls -l /dev/disk/by-id=), and add it to
+=nixosConfigurations= in =flake.nix=.
 
 * What's different from auryn
 

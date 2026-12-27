@@ -43,13 +43,12 @@ in
         "nix-command"
         "flakes"
       ];
-      trusted-users = [ "@wheel" ];
     };
-    # old generations go after a month; the boot menu's ten stay until then
-    nix.gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 30d";
+    # weekly, old generations go: those over a month old, but never the
+    # last ten, so everything the boot menu lists can still boot
+    programs.nh.clean = {
+      enable = true;
+      extraArgs = "--keep 10 --keep-since 30d";
     };
     nix.optimise.automatic = true;
 
@@ -89,15 +88,12 @@ in
     # about on old batteries
     services.upower = {
       enable = true;
-      usePercentageForPolicy = true;
-      percentageLow = 20;
       percentageCritical = 10;
       percentageAction = 7;
       criticalPowerAction = "PowerOff";
     };
     # firmware updates from lvfs: fwupdmgr refresh && fwupdmgr update
     services.fwupd.enable = true;
-    hardware.enableRedistributableFirmware = true;
 
     # the space-cadet layout: the keys where they belong
     services.udev.extraHwdb = builtins.readFile ./90-sc-kbd.hwdb;

@@ -41,14 +41,11 @@ in
     alsa.enable = true;
     pulse.enable = true;
   };
-  # at login, not when something first plays: by then the bar has
-  # already asked for the volume, and found nobody
+  # at login, not when something first plays: otherwise the first
+  # volume key (wpctl) wakes pipewire, and finds no session manager
   systemd.user.services.wireplumber.wantedBy = [ "default.target" ];
 
-  fonts = {
-    packages = [ pkgs.nerd-fonts.dejavu-sans-mono ]; # yazi's icons
-    fontconfig.defaultFonts.monospace = [ "DejaVu Sans Mono" ];
-  };
+  fonts.packages = [ pkgs.nerd-fonts.dejavu-sans-mono ]; # yazi's icons
 
   # what the home-manager dconf settings are written through
   programs.dconf.enable = true;

@@ -200,6 +200,8 @@
     enable = true;
     # vi in copy mode. tmux.conf puts emacs keys back at the prompt
     keyMode = "vi";
+    mouse = true;
+    baseIndex = 1; # windows and panes
     extraConfig = builtins.readFile ./tmux.conf;
   };
 
@@ -320,13 +322,10 @@
 
   # dark everywhere, and emacs keys in gtk3's text boxes (librewolf's
   # too). gtk4 dropped key themes, and qt never had them; qt asks gtk
-  dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = "prefer-dark";
-    gtk-theme = "Adwaita-dark";
-    gtk-key-theme = "Emacs";
-  };
+  dconf.settings."org/gnome/desktop/interface".gtk-key-theme = "Emacs";
   gtk = {
     enable = true;
+    colorScheme = "dark";
     theme = {
       name = "Adwaita-dark";
       package = pkgs.gnome-themes-extra;

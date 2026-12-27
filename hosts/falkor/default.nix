@@ -1,100 +1,60 @@
 # MacBookAir6,1: the 11" 2013 air. 4GB, a haswell, broadcom wifi that
 # only wl drives
-{
-  inputs,
-  config,
-  lib,
-  ...
-}:
+{ inputs, ... }:
 {
   imports = [
     inputs.nixos-hardware.nixosModules.apple-macbook-air-6
+    ../../modules/broadcom-sta.nix
     ./hardware.nix
   ];
 
   networking.hostName = "falkor";
   aurynix.lowMemory = true;
-
-  # the BCM4360: only broadcom's own wl drives it. unfree, and nixpkgs
-  # calls it insecure (old CVEs, never fixed): it's that or no wifi
-  boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
-  boot.kernelModules = [ "wl" ];
-  boot.blacklistedKernelModules = [
-    "b43"
-    "ssb"
-  ];
-  nixpkgs.config = {
-    allowUnfreePredicate = p: lib.getName p == "broadcom-sta";
-    allowInsecurePredicate = p: lib.getName p == "broadcom-sta";
-  };
+  # TODO: its /dev/disk/by-id name, from ls -l /dev/disk/by-id on the air
+  disko.devices.disk.main.device = "/dev/sda";
 
   services.thermald.enable = true;
-  services.tlp = {
-    enable = true;
-    settings = {
-      # TLP 1.11 names: _ON_PRF (performance, on AC), _ON_BAL (balanced, on
-      # battery) and _ON_SAV (power-saver, if chosen). Most _SAV settings
-      # fall back to _BAL; CPU_MIN/MAX_PERF and DEVICES_TO_DISABLE_*_NOT_IN_USE
-      # don't, so power-saver gets those here explicitly.
+  # TLP's names: _ON_AC, _ON_BAT, and _ON_SAV for power-saver. what's
+  # not here is TLP's default
+  services.tlp.settings = {
+    # --- CPU (Haswell, intel_pstate passive / intel_cpufreq, no HWP) ---
+    # 'powersave' in passive mode = pinned at min freq; use schedutil.
+    CPU_SCALING_GOVERNOR_ON_AC = "schedutil";
+    CPU_SCALING_GOVERNOR_ON_BAT = "schedutil";
+    # Without HWP this sets the Energy Performance Bias (EPB) MSR.
+    CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+    # Turbo (1.4 -> 2.7GHz) costs a lot of heat on a 15W fanned chassis.
+    # Set to 1 if the desktop feels sluggish on battery.
+    CPU_BOOST_ON_AC = 1;
+    CPU_BOOST_ON_BAT = 0;
 
-      # --- CPU (Haswell, intel_pstate passive / intel_cpufreq, no HWP) ---
-      # 'powersave' in passive mode = pinned at min freq; use schedutil.
-      CPU_SCALING_GOVERNOR_ON_PRF = "schedutil";
-      CPU_SCALING_GOVERNOR_ON_BAL = "schedutil";
-      # Without HWP this sets the Energy Performance Bias (EPB) MSR.
-      CPU_ENERGY_PERF_POLICY_ON_PRF = "balance_performance";
-      CPU_ENERGY_PERF_POLICY_ON_BAL = "power";
-      # Turbo (1.4 -> 2.7GHz) costs a lot of heat on a 15W fanned chassis.
-      # Set to 1 if the desktop feels sluggish on battery.
-      CPU_BOOST_ON_PRF = 1;
-      CPU_BOOST_ON_BAL = 0;
+    # --- Intel HD 5000 (200-1000MHz) ---
+    INTEL_GPU_MIN_FREQ_ON_BAT = 200;
+    INTEL_GPU_MAX_FREQ_ON_BAT = 600;
+    INTEL_GPU_BOOST_FREQ_ON_BAT = 600;
+    # on the mains, the whole range back: tlp leaves the battery's caps in
+    # place otherwise, until a reboot
+    INTEL_GPU_MIN_FREQ_ON_AC = 200;
+    INTEL_GPU_MAX_FREQ_ON_AC = 1000;
+    INTEL_GPU_BOOST_FREQ_ON_AC = 1000;
 
-      # --- Intel HD 5000 (200-1000MHz) ---
-      INTEL_GPU_MIN_FREQ_ON_BAL = 200;
-      INTEL_GPU_MAX_FREQ_ON_BAL = 600;
-      INTEL_GPU_BOOST_FREQ_ON_BAL = 600;
-      # on the mains, the whole range back: tlp leaves the battery's caps in
-      # place otherwise, until a reboot
-      INTEL_GPU_MIN_FREQ_ON_PRF = 200;
-      INTEL_GPU_MAX_FREQ_ON_PRF = 1000;
-      INTEL_GPU_BOOST_FREQ_ON_PRF = 1000;
+    # --- PCIe ---
+    # 'powersave' is the safe choice. Try 'powersupersave' and watch dmesg
+    # for wl / thunderbolt errors.
+    PCIE_ASPM_ON_BAT = "powersave";
 
-      # --- Storage: Samsung AHCI SSD ---
-      SATA_LINKPWR_ON_PRF = "med_power_with_dipm";
-      SATA_LINKPWR_ON_BAL = "med_power_with_dipm";
+    # --- Runtime PM ---
+    # TLP's defaults, and the wl blob, which has no runtime-PM support.
+    RUNTIME_PM_DRIVER_DENYLIST = "amdgpu mei_me nouveau nvidia xhci_hcd wl";
 
-      # --- PCIe ---
-      # 'powersave' is the safe choice. Try 'powersupersave' and watch dmesg
-      # for wl / thunderbolt errors.
-      PCIE_ASPM_ON_BAL = "powersave";
+    # --- USB ---
+    # Uncomment if the internal keyboard/trackpad lags after idle:
+    #USB_DENYLIST="05ac:0290"
 
-      # --- Runtime PM ---
-      RUNTIME_PM_ON_PRF = "on";
-      RUNTIME_PM_ON_BAL = "auto";
-      # Keep TLP's defaults and add the wl blob, which has no runtime-PM support.
-      RUNTIME_PM_DRIVER_DENYLIST = "mei_me nouveau radeon xhci_hcd wl";
+    # --- Radios ---
+    DEVICES_TO_DISABLE_ON_BAT_NOT_IN_USE = "bluetooth";
 
-      # --- USB ---
-      USB_AUTOSUSPEND = 1;
-      # Uncomment if the internal keyboard/trackpad lags after idle:
-      #USB_DENYLIST="05ac:0290"
-
-      # --- Radios ---
-      WIFI_PWR_ON_PRF = "off";
-      WIFI_PWR_ON_BAL = "on";
-      DEVICES_TO_DISABLE_ON_BAL_NOT_IN_USE = "bluetooth";
-      DEVICES_TO_DISABLE_ON_SAV_NOT_IN_USE = "bluetooth";
-
-      # --- Audio (CS4208) ---
-      SOUND_POWER_SAVE_ON_PRF = 1;
-      SOUND_POWER_SAVE_ON_BAL = 1;
-      SOUND_POWER_SAVE_CONTROLLER = "Y";
-
-      # --- Kernel ---
-      NMI_WATCHDOG = 0;
-
-      # --- Battery ---
-      # Apple SMC: START/STOP_CHARGE_THRESH_BAT0 are not supported, see 4.4.
-    };
+    # --- Battery ---
+    # Apple SMC: START/STOP_CHARGE_THRESH_BAT0 are not supported.
   };
 }
